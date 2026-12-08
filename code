@@ -1,0 +1,369 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 1000
+struct Book
+{
+    int id;
+    char name[50];
+    char author[50];
+    char category[50];
+    int issued;
+    int issueDay;
+};
+struct Book book[MAX];
+int count = 0;
+
+void removeNewline(char str[])
+{
+    str[strcspn(str, "\n")] = '\0';
+}
+
+void savebook()
+{
+    FILE *fp = fopen("books.txt", "w");
+    if (fp == NULL)
+    {
+        printf("COULD NOT SAVE THE FILE!\n");
+        return;
+    }
+    for (int i = 0; i < count; i++)
+    {
+        fprintf(fp, "%d\n", book[i].id);
+        fprintf(fp, "%s\n", book[i].name);
+        fprintf(fp, "%s\n", book[i].author);
+        fprintf(fp, "%s\n", book[i].category);
+        fprintf(fp, "%d\n", book[i].issued);
+        fprintf(fp, "%d\n", book[i].issueDay);
+    }
+    fclose(fp);
+}
+
+void loadbook()
+{
+    FILE *fp = fopen("books.txt", "r");
+    if (fp == NULL)
+    {
+        count = 0;
+        return;
+    }
+    count = 0;
+    while (count < MAX)
+    {
+        if (fscanf(fp, "%d", &book[count].id) != 1)
+        {
+            break;
+        }
+        fgetc(fp);
+        if (fgets(book[count].name, 50, fp) == NULL)
+            break;
+        removeNewline(book[count].name);
+        if (fgets(book[count].author, 50, fp) == NULL)
+            break;
+        removeNewline(book[count].author);
+        if (fgets(book[count].category, 50, fp) == NULL)
+            break;
+        removeNewline(book[count].category);
+        if (fscanf(fp, "%d", &book[count].issued) != 1)
+            break;
+        if (fscanf(fp, "%d", &book[count].issueDay) != 1)
+            break;
+        fgetc(fp);
+        count++;
+    }
+    fclose(fp);
+}
+
+void addDefaultbook()
+{
+    book[0] = (struct Book){101, "C PROGRAMMING", "BALAGURUSAMY", "PROGRAMMING", 0, 0};
+    book[1] = (struct Book){102, "DATA STRUCTURES", "REEMA THAREJA", "COMPUTER SCIENCE", 0, 0};
+    book[2] = (struct Book){103, "DBMS", "KORTH", "COMPUTER SCIENCE", 0, 0};
+    book[3] = (struct Book){104, "OPERATING SYSTEM", "GALVIN", "COMPUTER SCIENCE", 0, 0};
+    book[4] = (struct Book){105, "MATHEMATICS", "R.S. AGGARWAL", "MATHEMATICS", 0, 0};
+    book[5] = (struct Book){106, "PHYSICS", "H.C. VERMA", "SCIENCE", 0, 0};
+    count = 6;
+    savebook();
+    printf("DEFAULT BOOKS ADDED SUCCESSFULLY!\n");
+}
+
+void displaybook()
+{
+    if (count == 0)
+    {
+        printf("NO BOOKS AVAILABLE!\n");
+        return;
+    }
+    printf("\n========== BOOK LIST ==========\n");
+    for (int i = 0; i < count; i++)
+    {
+        printf("\nBOOK ID : %d\n", book[i].id);
+        printf("NAME : %s\n", book[i].name);
+        printf("AUTHOR : %s\n", book[i].author);
+        printf("CATEGORY : %s\n", book[i].category);
+        if (book[i].issued == 1)
+            printf("STATUS : ISSUED\n");
+        else
+            printf("STATUS : AVAILABLE\n");
+    }
+}
+
+void addbook()
+{
+    struct Book b;
+    int duplicate = 0;
+    if (count >= MAX)
+    {
+        printf("BOOK STORAGE IS FULL!\n");
+        return;
+    }
+    printf("ENTER BOOK ID: ");
+    scanf("%d", &b.id);
+    getchar();
+    for (int i = 0; i < count; i++)
+    {
+        if (book[i].id == b.id)
+        {
+            duplicate = 1;
+            break;
+        }
+    }
+    if (duplicate == 1)
+    {
+        printf("BOOK ID ALREADY EXISTS!\n");
+        return;
+    }
+    printf("ENTER BOOK NAME: ");
+    fgets(b.name, 50, stdin);
+    removeNewline(b.name);
+
+    printf("ENTER AUTHOR NAME: ");
+    fgets(b.author, 50, stdin);
+    removeNewline(b.author);
+
+    printf("ENTER CATEGORY: ");
+    fgets(b.category, 50, stdin);
+    removeNewline(b.category);
+
+    b.issued = 0;
+    b.issueDay = 0;
+    book[count] = b;
+    count++;
+    savebook();
+    printf("BOOK ADDED SUCCESSFULLY!\n");
+}
+
+void searchbook()
+{
+    char searchName[50];
+    int found = 0;
+    getchar();
+    printf("ENTER BOOK NAME TO SEARCH: ");
+    fgets(searchName, 50, stdin);
+    removeNewline(searchName);
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(book[i].name, searchName) == 0)
+        {
+            printf("\nBOOK FOUND!\n");
+            printf("BOOK ID : %d\n", book[i].id);
+            printf("NAME : %s\n", book[i].name);
+            printf("AUTHOR : %s\n", book[i].author);
+            printf("CATEGORY : %s\n", book[i].category);
+            if (book[i].issued == 1)
+                printf("STATUS : ISSUED\n");
+            else
+                printf("STATUS : AVAILABLE\n");
+            found = 1;
+            break;
+        }
+    }
+    if (found == 0)
+    {
+        printf("BOOK NOT FOUND!\n");
+    }
+}
+
+void issuebook()
+{
+    int choice, id, found = 0;
+    char name[50];
+    printf("\n1. ISSUE BY ID\n");
+    printf("2. ISSUE BY NAME\n");
+    printf("ENTER YOUR CHOICE: ");
+    scanf("%d", &choice);
+    if (choice == 1)
+    {
+        printf("ENTER BOOK ID: ");
+        scanf("%d", &id);
+        for (int i = 0; i < count; i++)
+        {
+            if (book[i].id == id)
+            {
+                found = 1;
+                if (book[i].issued == 1)
+                {
+                    printf("BOOK IS ALREADY ISSUED!\n");
+                }
+                else
+                {
+                    printf("ENTER ISSUE DAY (1-365): ");
+                    scanf("%d", &book[i].issueDay);
+                    if (book[i].issueDay < 1 || book[i].issueDay > 365)
+                    {
+                        printf("INVALID DAY!\n");
+                        return;
+                    }
+                    book[i].issued = 1;
+                    savebook();
+                    printf("BOOK ISSUED SUCCESSFULLY!\n");
+                }
+                break;
+            }
+        }
+    }
+    else if (choice == 2)
+    {
+        getchar();
+        printf("ENTER BOOK NAME: ");
+        fgets(name, 50, stdin);
+        removeNewline(name);
+        for (int i = 0; i < count; i++)
+        {
+            if (strcmp(book[i].name, name) == 0)
+            {
+                found = 1;
+                if (book[i].issued == 1)
+                {
+                    printf("BOOK IS ALREADY ISSUED!\n");
+                }
+                else
+                {
+                    printf("ENTER ISSUE DAY (1-365): ");
+                    scanf("%d", &book[i].issueDay);
+                    if (book[i].issueDay < 1 || book[i].issueDay > 365)
+                    {
+                        printf("INVALID DAY!\n");
+                        return;
+                    }
+                    book[i].issued = 1;
+                    savebook();
+                    printf("BOOK ISSUED SUCCESSFULLY!\n");
+                }
+                break;
+            }
+        }
+    }
+    else
+    {
+        printf("INVALID CHOICE!\n");
+        return;
+    }
+    if (found == 0)
+    {
+        printf("BOOK NOT FOUND!\n");
+    }
+}
+
+void returnbook()
+{
+    int id, returnDay, daysKept, lateDays, fine, found = 0;
+
+    printf("ENTER BOOK ID: ");
+    scanf("%d", &id);
+    for (int i = 0; i < count; i++)
+    {
+        if (book[i].id == id)
+        {
+            found = 1;
+            if (book[i].issued == 1)
+            {
+                printf("ENTER RETURN DAY (1-365): ");
+                scanf("%d", &returnDay);
+                if (returnDay < 1 || returnDay > 365)
+                {
+                    printf("INVALID DAY!\n");
+                    return;
+                }
+                daysKept = returnDay - book[i].issueDay;
+
+                if (daysKept < 0)
+                {
+                    daysKept = daysKept + 365;
+                }
+                printf("\nTOTAL DAYS KEPT : %d\n", daysKept);
+                if (daysKept > 7)
+                {
+                    lateDays = daysKept - 7;
+                    fine = lateDays * 5;
+                    printf("LATE DAYS : %d\n", lateDays);
+                    printf("FINE : Rs.%d\n", fine);
+                }
+                else
+                {
+                    printf("NO FINE!\n");
+                }
+                book[i].issued = 0;
+                book[i].issueDay = 0;
+                savebook();
+                printf("BOOK RETURNED SUCCESSFULLY!\n");
+            }
+            else
+            {
+                printf("BOOK WAS NOT ISSUED!\n");
+            }
+            break;
+        }
+    }
+    if (found == 0)
+    {
+        printf("BOOK NOT FOUND!\n");
+    }
+}
+
+int main()
+{
+    int choice;
+    loadbook();
+    if (count == 0)
+    {
+        addDefaultbook();
+    }
+    do
+    {
+        printf("\n===== LIBRARY MANAGEMENT SYSTEM =====\n");
+        printf("1. DISPLAY BOOKS\n");
+        printf("2. ADD BOOK\n");
+        printf("3. SEARCH BOOK\n");
+        printf("4. ISSUE BOOK\n");
+        printf("5. RETURN BOOK\n");
+        printf("6. EXIT\n");
+        printf("ENTER YOUR CHOICE: ");
+        scanf("%d", &choice);
+        switch (choice)
+        {
+            case 1:
+                displaybook();
+                break;
+            case 2:
+                addbook();
+                break;
+            case 3:
+                searchbook();
+                break;
+            case 4:
+                issuebook();
+                break;
+            case 5:
+                returnbook();
+                break;
+            case 6:
+                printf("THANK YOU FOR USING LIBRARY MANAGEMENT SYSTEM!\n");
+                break;
+            default:
+                printf("INVALID CHOICE!\n");
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
